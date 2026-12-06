@@ -22,3 +22,26 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Dependencias
+node_modules
+
+# Compilación de producción
+dist
+dist-ssr
+
+# Variables de entorno locales
+.env
+.env.local
+.env.*.local
+
+# Registros y caché
+*.log
+.vite
+.eslintcache
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
