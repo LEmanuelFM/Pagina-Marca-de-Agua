@@ -3,11 +3,15 @@ import {useState,useRef,useEffect} from 'react';
 export function App(){
   // 1. MEMORIA: Guardamos la URL temporal de la imagen y los ajustes
   const [imageUrl,setImageUrl]=useState<string|null>(null);
-  const [texto,setTexto]=useState('© Mi Portfolio 2026');
+  const [logoUrl,setLogoUrl]=useState<string|null>(null);
+  const [escalaLogo,setEscalaLogo]=useState(20);
+  //const [texto,setTexto]=useState('© Mi Portfolio 2026');
   const [opacidad,setOpacidad]=useState(0.7);
-  const [color,setColor]=useState('#ffffff');
+  //const [color,setColor]=useState('#ffffff');
   const [posX,setPosX]=useState(50);
   const [posY,setPosY]=useState(50);
+  //const [tamano,setTamano]=useState(5);
+
 
   // 2. REFERENCIA: El dedo que apunta a la etiqueta <canvas>
   const canvasRef = useRef<HTMLCanvasElement | null >(null);
@@ -35,20 +39,44 @@ export function App(){
 
       // Paso B: configuramos la transparencia y fuente proporcional al ancho de la foto
       ctx.globalAlpha = opacidad;
-      const tamanoFuente=Math.floor(canvas.width*0.05);
-      ctx.font = `bold ${tamanoFuente}px sans-serif`;
-      ctx.fillStyle=color;
+      //const tamanoFuente=Math.floor(canvas.width*(tamano/100));
+      //ctx.font = `bold ${tamanoFuente}px sans-serif`;
+      //ctx.fillStyle=color;
 
-      // Paso C: Estampamos el texto en la esquina inferior derecha
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const x = ((canvas.width * posX) / 100) - 30;
-      const y = ((canvas.height * posY) / 100) - 30;
+      // Calculamos el punto central (x,y) donde ira la marca sea texto o logo.ç
+      const x = (canvas.width * posX)/100;
+      const y = (canvas.height * posY)/100;
+  
+      // Paso C1: Subimos imagen del logo
+      if (logoUrl){
+        //si hay logo, lo cargamos en memoria igual que la foto principal
+        const logoImg = new Image();
+        logoImg.src  =logoUrl;
+        logoImg.onload = () => {
+          // 1. Calculamos ancho y alto manteniendo la porporcion original
+          const anchoLogo = (canvas.width * escalaLogo) / 100;
+          const altoLogo = anchoLogo * (logoImg.naturalHeight / logoImg.naturalWidth);
 
-      
-      ctx.fillText(texto,x,y);
-    };
-  },[imageUrl,texto,opacidad,color,posX,posY]);// <-- Lista de variables vigiladas
+          // 2. Restamos la mitad del ancho y alto para que (x,y) sea el centro del loogo
+          ctx.drawImage(logoImg,x - (anchoLogo/2), y - (altoLogo / 2) , anchoLogo, altoLogo);
+        };
+
+      }{/*else {
+        // Paso C2: Estampamos el texto en la esquina inferior derecha
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const x = ((canvas.width * posX) / 100);
+        const y = ((canvas.height * posY) / 100);
+  
+        
+        ctx.fillText(texto,x,y);
+      };*/}
+
+      }
+  
+
+
+  },[imageUrl,{/*texto,color,tamano,*/},opacidad,posX,posY,logoUrl,escalaLogo]);// <-- Lista de variables vigiladas
 
   // 4. MANEJADOR DE ARCHIVO: Convierte el archivo subido en una URL temporal local
   const manejarSubidaImagen = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,6 +84,13 @@ export function App(){
     if (archivo){
       const urlTemporal=URL.createObjectURL(archivo);
       setImageUrl(urlTemporal);
+    }
+  };
+  const manejarSubidaLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const archivo = e.target.files?.[0];
+    if(archivo){
+      const urlTemporal = URL.createObjectURL(archivo);
+      setLogoUrl(urlTemporal);
     }
   };
 
@@ -78,7 +113,30 @@ export function App(){
       </div>
 
       {/* Controles */}
+      <div>
+        <label>Logo (PNG): </label>
+        <input type="file" accept="image/*" onChange={manejarSubidaLogo} />
+        {logoUrl && (
+          <button onClick={() => setLogoUrl(null)} style={{marginLeft:'8px'}}>
+            Quitar logo
+          </button>
+        )}
+      </div>
+
+      {logoUrl && (
+        <div>
+          <label>Tamano logo ({escalaLogo}%): </label>
+          <input 
+            type="range" 
+            min="5"
+            max="80"
+            value={escalaLogo}
+            onChange={(e) => setEscalaLogo(Number(e.target.value))}
+          /> 
+        </div>
+      )}
       <div style={{display:'flex',gap:'20px',marginBottom:'20px',flexWrap:'wrap'}}>
+      {/*
         <div>
           <label>Texto: </label>
           <input type="text" value={texto} onChange={(e)=>setTexto(e.target.value)}/>
@@ -88,7 +146,7 @@ export function App(){
           <label>Color: </label>
           <input type="color" value={color} onChange={(e)=>setColor(e.target.value)}/>
         </div>
-
+        */}
         <div>
           <label>Posicion Horizontal ({posX}): </label>
           <input 
@@ -123,6 +181,18 @@ export function App(){
             onChange={(e)=>setOpacidad(Number(e.target.value))}
           />
         </div>
+        {/*<div>
+          <label>Tamaño ({tamano}): </label>
+          <input 
+            type="range"
+            min="1"
+            max="10"
+            step="0.5"
+            value={tamano}
+            onChange={(e)=>setTamano(Number(e.target.value))}
+          />
+        </div>
+        */}
       </div>
 
       {/* Area de vista previa */}
